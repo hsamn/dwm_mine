@@ -207,6 +207,7 @@ static void showhide(Client *c);
 static void spawn(const Arg *arg);
 static void tag(const Arg *arg);
 static void tagmon(const Arg *arg);
+static void tagthenview(const Arg *arg);
 static void tile(Monitor *m);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
@@ -1679,6 +1680,20 @@ tagmon(const Arg *arg)
 	if (!selmon->sel || !mons->next)
 		return;
 	sendmon(selmon->sel, dirtomon(arg->i));
+}
+
+void
+tagthenview(const Arg *arg)
+{
+	unsigned int newtags;
+
+	if (selmon->sel && (newtags = arg->ui & TAGMASK) && newtags != selmon->tagset[selmon->seltags]) {
+		selmon->sel->tags = newtags;
+		selmon->seltags ^= 1; /* toggle sel tagset */
+		selmon->tagset[selmon->seltags] = newtags;
+		focus(NULL);
+		arrange(selmon);
+	}
 }
 
 void
